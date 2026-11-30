@@ -342,6 +342,7 @@ mod bundled {
         if os == "emscripten" {
             build.flag("-fPIC");
             build.flag("-msimd128");
+            build.flag("-flto=full");
         }
         build.warnings(false);
         build.compile("ffmpeg_audio");
