@@ -363,7 +363,12 @@ mod bundled {
             .clang_arg(format!("-I{}", config_dir.display()));
 
         let target = env::var("TARGET")?;
-        builder = builder.clang_arg(format!("--target={target}"));
+        // Clang 19 and newer treat the trailing `llvm` in Rust's `*-windows-gnullvm` triples as an
+        // invalid version component, so translate the environment to the ABI-compatible `gnu`.
+        let clang_target = target
+            .strip_suffix("-gnullvm")
+            .map_or_else(|| target.clone(), |base| format!("{base}-gnu"));
+        builder = builder.clang_arg(format!("--target={clang_target}"));
 
         if env::var("CARGO_CFG_TARGET_OS").unwrap_or_default() == "emscripten" {
             builder = configure_emscripten(builder);
@@ -381,10 +386,10 @@ mod bundled {
 
         let bindings = builder
             .generate()
-            .map_err(|_| "Failed to generate FFmpeg bindings")?;
+            .map_err(|e| format!("Failed to generate FFmpeg bindings: {e}"))?;
         bindings
             .write_to_file(out_dir.join("bindings.rs"))
-            .map_err(|_| "Failed to write bindings.rs")?;
+            .map_err(|e| format!("Failed to write bindings.rs: {e}"))?;
 
         Ok(())
     }
