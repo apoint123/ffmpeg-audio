@@ -140,7 +140,7 @@ pub unsafe extern "C" fn wasm_decoder_get_duration(ctx_ptr: *mut DecoderContext)
     ctx.reader
         .source()
         .duration()
-        .map_or_else(|| -1.0, |d| d.as_secs_f64())
+        .map_or(-1.0, |d| d.as_secs_f64())
 }
 
 #[unsafe(no_mangle)]

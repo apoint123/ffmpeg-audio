@@ -1,5 +1,9 @@
+#![allow(unknown_lints)]
 #![allow(nonstandard_style)]
 #![allow(unnecessary_transmutes)]
+// bindgen synthesizes names for unnamed C parameters without checking them against existing
+// names, so generated signatures may repeat a parameter name.
+#![allow(duplicate_parameter_names)]
 #![allow(clippy::all)]
 #![allow(clippy::pedantic)]
 #![allow(clippy::nursery)]
